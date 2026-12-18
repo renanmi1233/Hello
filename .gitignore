@@ -1,0 +1,13 @@
+.env
+*.pyc
+__pycache__/
+.venv/
+venv/
+build/
+android_app/.buildozer/
+android_app/bin/
+android_app/data/
+
+# Private user data
+/data/
+*.backup

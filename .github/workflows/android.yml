@@ -1,0 +1,53 @@
+name: RENAN AI Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "android_app/**"
+      - ".github/workflows/android.yml"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip \
+            build-essential \
+            autoconf automake \
+            libtool pkg-config \
+            zlib1g-dev libffi-dev \
+            libltdl-dev
+
+          python -m pip install --upgrade pip
+          pip install buildozer cython==0.29.34
+
+      - name: Build APK
+        working-directory: android_app
+        run: |
+          buildozer -v android debug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RENAN-AI-V3-APK
+          path: android_app/bin/*.apk
+          if-no-files-found: error
